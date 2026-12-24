@@ -1,7 +1,16 @@
 export function mapPoint(item) {
-  if (!item || (item.lat == null && item.latitude == null) || (item.lon == null && item.longitude == null)) return null;
-  const lat = Number(item.lat ?? item.latitude);
-  const lon = Number(item.lon ?? item.longitude);
+  if (!item) return null;
+  const point = item.location && !Array.isArray(item.location) ? item.location : item;
+  let latitude = point.lat ?? point.latitude;
+  let longitude = point.lon ?? point.longitude ?? point.lng;
+  const coordinates = item.coordinates ?? point.coordinates;
+  if ((latitude == null || longitude == null) && Array.isArray(coordinates) && coordinates.length >= 2) {
+    longitude = coordinates[0];
+    latitude = coordinates[1];
+  }
+  if (latitude == null || longitude == null || latitude === "" || longitude === "") return null;
+  const lat = Number(latitude);
+  const lon = Number(longitude);
   return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
     ? { lat, lon }
     : null;

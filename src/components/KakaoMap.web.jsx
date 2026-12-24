@@ -6,7 +6,7 @@ import { myLocationOverlay, nearMeParkingOverlay, nearSearchParkingOverlay, sear
 
 export { mapPoint } from "../lib/mapPoint";
 
-const kakaoKey = process.env.EXPO_PUBLIC_KAKAO_MAP_JAVASCRIPT_KEY?.trim();
+const kakaoKey = (process.env.EXPO_PUBLIC_KAKAO_MAP_JAVASCRIPT_KEY || process.env.EXPO_PUBLIC_KAKAO_JAVASCRIPT_KEY || "").trim();
 let sdkPromise;
 
 function loadKakaoSdk() {

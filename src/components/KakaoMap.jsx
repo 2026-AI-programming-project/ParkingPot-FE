@@ -7,8 +7,8 @@ import { myLocationOverlay, nearMeParkingOverlay, nearSearchParkingOverlay, sear
 
 export { mapPoint } from "../lib/mapPoint";
 
-const kakaoKey = process.env.EXPO_PUBLIC_KAKAO_MAP_JAVASCRIPT_KEY?.trim();
-const kakaoBaseUrl = process.env.EXPO_PUBLIC_KAKAO_MAP_BASE_URL?.trim();
+const kakaoKey = (process.env.EXPO_PUBLIC_KAKAO_MAP_JAVASCRIPT_KEY || process.env.EXPO_PUBLIC_KAKAO_JAVASCRIPT_KEY || "").trim();
+const kakaoBaseUrl = process.env.EXPO_PUBLIC_KAKAO_MAP_BASE_URL?.trim() || "http://localhost/";
 
 function mapHtml(center) {
   const data = JSON.stringify({ center, myLocationOverlay, searchLocationOverlay, nearMeParkingOverlay, nearSearchParkingOverlay, selectedParkingOverlay }).replace(/</g, "\\u003c");

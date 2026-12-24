@@ -1,25 +1,33 @@
 # ParkingPot
 
-ParkingPot is an Expo and React Native app for Android, iOS, and the web.
+Expo Router와 React Native로 만든 Android, iOS, 웹 주차장 앱입니다.
 
-## Run in Expo Go
+## 실행
 
-1. Install Node.js and dependencies with `npm ci`.
-2. Copy `.env.example` to `.env.local` and replace `YOUR_LAN_IP` with the address of the computer running the ParkingPot API. The API is a separate service and must be running for login, search, and favorites to work. A physical phone needs an address reachable on the same network; Android Emulator can use `10.0.2.2` for a backend running on the host computer.
-3. Run `npm start` and scan the QR code with Expo Go. To launch on a connected Android emulator, run `npm run android`.
+1. `npm ci`로 패키지를 설치합니다.
+2. `.env.example`을 복사해 `.env.local`을 만들고 API 주소와 Kakao JavaScript 키를 설정합니다.
+3. API 서버를 실행합니다. 실제 휴대폰에서는 `localhost` 대신 개발 PC의 현재 Wi-Fi IP를 사용합니다.
+4. 앱은 `npm start`, PC 웹은 `npm run web`으로 실행합니다.
 
-Changing `.env.local` requires restarting Expo so the new `EXPO_PUBLIC_API_BASE_URL` is included in the app bundle.
+환경 변수를 바꾸면 Expo를 다시 시작해야 합니다. 웹에서는 브라우저 주소(예: `http://localhost:8081`), 앱에서는 `EXPO_PUBLIC_KAKAO_MAP_BASE_URL`을 Kakao Developers의 JavaScript SDK 도메인에 등록하세요. 앱 지도는 Expo Go에서 제공하는 WebView로 표시됩니다. API 서버는 웹 주소의 CORS 접근도 허용해야 합니다.
 
-## Kakao Map
+지도에서 핀이나 주차장 카드를 누르면 아래쪽에 상세 창이 열립니다. 지도를 누르면 해당 위치 주변 주차장을 다시 검색합니다. 내 위치 500m, 검색 위치 1km 이내 주차장은 강조됩니다. 주변 검색 범위는 최대 20km이며 최대 50곳을 표시합니다.
 
-The home screen renders Kakao Map in a WebView, which is included in Expo Go for this SDK. Set `EXPO_PUBLIC_KAKAO_MAP_JAVASCRIPT_KEY` and `EXPO_PUBLIC_KAKAO_MAP_BASE_URL` in `.env.local`. Use the JavaScript key, not the REST API or native app key. The base URL is the WebView page origin (for example `https://maps.example.com`); register this exact origin under that key's **JavaScript SDK domains** in Kakao Developers. The map HTML is bundled in the app, so this URL does not need to serve a page. Enable Kakao Map API in the Kakao Developers app settings as well.
+정적 검사: `npm run lint`, `npm run typecheck`
 
-Restart Expo after changing `.env.local`. Without the key or registered origin, the app shows a configuration message instead of a fake map. Nearby parking search also needs location permission and the configured ParkingPot API.
+## 코드 구조
 
-## Run in a PC browser
+```text
+src/
+  app/                 Expo Router route files and layouts
+  components/          공통 UI, 지도, 상세 창
+  context/             로그인과 즐겨찾기 상태
+  features/
+    auth/              Sign-in and sign-up screen
+    favorites/         Saved parking screens
+    parking/           주차장 검색 화면과 API
+    profile/           Account screen and profile API
+  lib/                 API 클라이언트와 지도 유틸리티
+```
 
-Run `npm run web` and open the URL printed by Expo (usually `http://localhost:8081`; it may use `8082` if that port is busy). Register that exact URL in the Kakao JavaScript key's **JavaScript SDK domains**. The browser map uses its actual page URL, not `EXPO_PUBLIC_KAKAO_MAP_BASE_URL`, which is for the native WebView.
-
-The ParkingPot API must allow the web page's origin in its `CORS_ORIGINS` setting and be restarted after changing that setting. When browser location is unavailable or denied, the home screen searches around Seoul City Hall and labels the results accordingly.
-
-The web app opens on the home tab. The bottom navigation reaches search, favorites, and profile; parking pins and cards open details below the home map. The profile tab opens `/login` when signed out. Login and anonymous favorites sessions are kept in the browser tab until it is closed.
+앱에 포함되는 `EXPO_PUBLIC_` 변수에는 비밀 키를 넣지 마세요.

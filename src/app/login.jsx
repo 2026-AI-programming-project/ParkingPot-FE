@@ -1,1 +1,1 @@
-export { default } from "../components/AuthScreen";
+export { default } from "../features/auth/screens/LoginScreen";

@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
-import { api, listFrom } from "../lib/api";
+import { api, listFrom, unwrapData } from "../lib/api";
 import { mapPoint } from "../lib/mapPoint";
-import { useApp } from "../context/AppContext";
+import { useAuth } from "../context/AuthContext";
+import { useFavorites } from "../context/FavoritesContext";
 import { Glyph, colors, ui } from "./ui";
 
 export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailLoaded }) {
-  const { token, favorites, toggleFavorite, getAnonymousToken } = useApp();
+  const { token } = useAuth();
+  const { favorites, toggleFavorite, getAnonymousToken } = useFavorites();
   const [detail, setDetail] = useState(initialItem ?? null);
   const [congestion, setCongestion] = useState(initialItem?.congestion ?? null);
   const [reviews, setReviews] = useState([]);
@@ -19,18 +21,20 @@ export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailL
   const [ratingBusy, setRatingBusy] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(false);
   const isRealtime = String(id).startsWith("realtime:");
+  const encodedId = encodeURIComponent(id);
   const favorite = favorites.some((item) => String(item.id ?? item.parking_id) === String(id));
 
   useEffect(() => {
     let active = true;
     Promise.allSettled([
-      api(`/parking-lots/${id}`),
-      api(`/parking-lots/${id}/congestion`),
-      isRealtime ? Promise.resolve({ items: [] }) : api(`/parking-lots/${id}/reviews`),
+      api(`/parking-lots/${encodedId}`),
+      api(`/parking-lots/${encodedId}/congestion`),
+      isRealtime ? Promise.resolve({ items: [] }) : api(`/parking-lots/${encodedId}/reviews`),
     ]).then(([detailResult, congestionResult, reviewsResult]) => {
       if (!active) return;
       if (detailResult.status === "fulfilled") {
-        const item = detailResult.value?.data || detailResult.value?.parking_lot || detailResult.value;
+        const responseItem = unwrapData(detailResult.value, ["parking_lot"]);
+        const item = { ...responseItem, id: responseItem?.id ?? responseItem?.parking_id ?? id };
         setDetail(item);
         onDetailLoaded?.(item);
       } else {
@@ -47,7 +51,7 @@ export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailL
       setLoading(false);
     });
     return () => { active = false; };
-  }, [id, isRealtime, onDetailLoaded]);
+  }, [id, encodedId, isRealtime, onDetailLoaded]);
 
   const rate = async (value) => {
     if (ratingBusy) return;
@@ -55,7 +59,7 @@ export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailL
     setMessage("");
     setFeedback("");
     try {
-      const rating = await api(`/parking-lots/${id}/rating`, {
+      const rating = await api(`/parking-lots/${encodedId}/rating`, {
         method: "PUT", token: await getAnonymousToken(), body: { score: value },
       });
       setScore(value);
@@ -75,7 +79,7 @@ export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailL
     setMessage("");
     setFeedback("");
     try {
-      const result = await api(`/parking-lots/${id}/reviews`, {
+      const result = await api(`/parking-lots/${encodedId}/reviews`, {
         method: "POST", token, body: { content },
       });
       setReviewText("");
@@ -96,13 +100,21 @@ export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailL
   const total = congestion?.total_spaces ?? item.total_spaces;
   const title = item.name || item.parking_name || "주차장";
   const position = mapPoint(item);
+  const toggleSaved = async () => {
+    try {
+      await toggleFavorite(id);
+      setMessage("");
+    } catch (error) {
+      setMessage(error.message || "즐겨찾기를 변경하지 못했습니다.");
+    }
+  };
 
   return (
     <View style={styles.panel}>
       <View style={styles.actions}>
         <Text style={styles.panelLabel}>주차장 상세</Text>
         <View style={styles.actionButtons}>
-          <Pressable style={styles.iconButton} onPress={() => toggleFavorite(id)} accessibilityLabel="즐겨찾기">
+          <Pressable style={styles.iconButton} onPress={toggleSaved} accessibilityLabel="즐겨찾기">
             <Glyph name="heart" color={favorite ? colors.green : colors.dark} filled={favorite} />
           </Pressable>
           <Pressable style={styles.iconButton} onPress={onClose} accessibilityLabel="상세 닫기">
@@ -127,7 +139,7 @@ export default function ParkingDetailPanel({ id, initialItem, onClose, onDetailL
         <View style={styles.grid}>
           <Fact label="이용 요금" value={item.hourly_price != null ? `${Number(item.hourly_price).toLocaleString("ko-KR")}원/시간` : item.fee ?? item.hourly_fee ?? item.fee_description ?? "정보 없음"} />
           <Fact label="이용 시간" value={item.operating_hours || item.hours || item.operating_days || "정보 없음"} />
-          <Fact label="이용자 평점" value={item.rating?.average != null ? `★ ${item.rating.average} (${item.rating.count ?? 0})` : "정보 없음"} />
+          <Fact label="이용자 평점" value={item.rating?.average != null ? `★ ${item.rating.average} (${item.rating.count ?? 0})` : typeof item.rating === "number" ? `★ ${item.rating}` : "정보 없음"} />
           <Fact label="장애인 주차" value={item.accessible == null ? "정보 없음" : item.accessible ? "가능" : "불가"} />
         </View>
         <Pressable style={styles.route} onPress={() => position ? Linking.openURL(`https://map.kakao.com/link/to/${encodeURIComponent(title)},${position.lat},${position.lon}`) : setMessage("주차장 좌표 정보가 없습니다.")}>

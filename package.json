@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo/metro-runtime": "~58.0.17",
+    "@expo/metro-runtime": "~58.0.19",
     "expo": "~58.0.26",
     "expo-constants": "~58.0.16",
     "expo-linking": "~58.0.17",
@@ -23,9 +23,10 @@
   },
   "scripts": {
     "start": "expo start --go",
-    "android": "expo start --go --android",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "android": "expo start --go --android",
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit"
   },
   "private": true,
   "devDependencies": {
@@ -33,6 +34,6 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "react-native-svg-transformer": "^1.5.3",
-    "typescript": "~6.0.3"
+    "typescript": "~5.9.3"
   }
 }
