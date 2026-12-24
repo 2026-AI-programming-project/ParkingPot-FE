@@ -45,7 +45,7 @@ export function BrandHeader({ back = false, onBack, right = null }) {
         </Pressable>
       ) : null}
       <LogoAsset width={112} height={56} style={styles.logo} />
-      {right || <View style={[styles.sideButton, styles.right]} />}
+      {right}
     </View>
   );
 }
