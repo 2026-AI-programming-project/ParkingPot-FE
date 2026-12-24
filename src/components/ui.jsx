@@ -43,7 +43,7 @@ export function BrandHeader({ back = false, onBack, right = null }) {
         <Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" style={styles.sideButton} onPress={onBack} hitSlop={6}>
           <Glyph name="back" color={colors.dark} />
         </Pressable>
-      ) : <View style={styles.sideButton} />}
+      ) : null}
       <LogoAsset width={112} height={56} style={styles.logo} />
       {right || <View style={[styles.sideButton, styles.right]} />}
     </View>
