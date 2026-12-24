@@ -12,7 +12,7 @@ export default function SearchScreen() {
   const search = async () => {
     setLoading(true); setError("");
     try {
-      const params = new URLSearchParams({ page: "1", page_size: "20" });
+      const params = new URLSearchParams({ page: "1", page_size: "50" });
       if (query.trim()) params.set("name", query.trim());
       setLots(listFrom(await api(`/parking-lots?${params}`), ["parking_lots", "items", "results"]));
     } catch (e) { setLots([]); setError(e.message); }
@@ -27,7 +27,7 @@ export default function SearchScreen() {
       <View style={styles.heading}><Text style={styles.section}>검색 결과</Text><Text style={styles.count}>{lots.length}</Text></View>
       {!!error && <Text style={ui.error}>{error}</Text>}
     </View>
-    <FlatList data={lots} keyExtractor={(item, index) => String(item.id ?? index)} contentContainerStyle={ui.list} refreshing={loading} onRefresh={search} ListEmptyComponent={<Text style={ui.empty}>{error || (loading ? "검색 중입니다." : "검색어를 입력해 주세요.")}</Text>} renderItem={({ item }) => <ParkingCard item={item} saved={saved.has(String(item.id))} onOpen={() => router.push({ pathname: "/parking/[id]", params: { id: item.id } })} onToggle={toggleFavorite}/>}/>
+    <FlatList data={lots} keyExtractor={(item, index) => String(item.id ?? index)} contentContainerStyle={ui.list} refreshing={loading} onRefresh={search} ListEmptyComponent={<Text style={ui.empty}>{error || (loading ? "검색 중입니다." : "검색어를 입력해 주세요.")}</Text>} renderItem={({ item }) => <ParkingCard item={item} saved={saved.has(String(item.id))} onOpen={() => router.navigate({ pathname: "/(tabs)/home", params: { parkingId: String(item.id) } })} onToggle={toggleFavorite}/>}/>
   </SafeAreaView>;
 }
 

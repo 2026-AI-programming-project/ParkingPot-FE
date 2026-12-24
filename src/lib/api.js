@@ -1,8 +1,9 @@
-const API_BASE = (
-  process.env.EXPO_PUBLIC_API_BASE_URL || "http://192.168.1.57:8000"
-).replace(/\/$/, "");
+const API_BASE = process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
 
 export async function api(path, { method = "GET", body, token } = {}) {
+  if (!API_BASE) {
+    throw new Error("API 주소가 설정되지 않았습니다. .env의 EXPO_PUBLIC_API_BASE_URL을 확인해 주세요.");
+  }
   const url = `${API_BASE}${path}`;
   const response = await fetch(url, {
     method,

@@ -100,12 +100,14 @@ export function PageHeading({ eyebrow, title, subtitle }) {
   );
 }
 
-export function ParkingCard({ item, saved, onOpen, onToggle }) {
+export function ParkingCard({ item, saved, highlight, onOpen, onToggle }) {
   const title = item.name || item.parking_name || "주차장";
-  const state =
-    item.congestion?.status || item.congestion_status || "정보 없음";
-  const rating = item.rating ?? item.average_rating;
-  const fee = item.fee ?? item.hourly_fee ?? item.price;
+  const congestion = item.congestion?.level || item.congestion?.status || item.congestion_status;
+  const state = { available: "여유", moderate: "보통", busy: "혼잡", unknown: "정보 없음" }[congestion] || congestion || "정보 없음";
+  const rating = item.rating?.average ?? (typeof item.rating === "number" ? item.rating : item.average_rating);
+  const fee = item.hourly_price != null
+    ? `${Number(item.hourly_price).toLocaleString("ko-KR")}원/시간`
+    : item.fee ?? item.hourly_fee ?? item.price ?? item.fee_description;
   const stateColor = /여유|원활/.test(state)
     ? colors.green
     : /혼잡/.test(state)
@@ -114,8 +116,8 @@ export function ParkingCard({ item, saved, onOpen, onToggle }) {
         ? colors.orange
         : colors.muted;
   return (
-    <Pressable style={s.card} onPress={onOpen}>
-      <View style={s.parkingIcon}>
+    <Pressable style={[s.card, highlight === "me" && s.cardNearMe, highlight === "search" && s.cardNearSearch]} onPress={onOpen}>
+      <View style={[s.parkingIcon, highlight === "me" && s.iconNearMe, highlight === "search" && s.iconNearSearch]}>
         <Text style={s.parkingP}>P</Text>
       </View>
       <View style={s.cardBody}>
@@ -132,6 +134,7 @@ export function ParkingCard({ item, saved, onOpen, onToggle }) {
           {rating != null ? `★ ${rating}` : ""}
           {fee != null ? `  ·  ${fee}` : ""}
         </Text>
+        {!!highlight && <Text style={[s.nearbyLabel, highlight === "me" ? s.nearMeLabel : s.nearSearchLabel]}>{highlight === "me" ? "내 위치 500m 이내" : "검색 위치 1km 이내"}</Text>}
       </View>
       <Pressable
         style={s.heart}
@@ -311,7 +314,11 @@ const s = StyleSheet.create({
   title: ui.title,
   subtitle: ui.subtitle,
   card: ui.card,
+  cardNearMe: { borderColor: "#2d82ef", borderWidth: 2 },
+  cardNearSearch: { borderColor: "#e38b32", borderWidth: 2 },
   parkingIcon: ui.parkingIcon,
+  iconNearMe: { backgroundColor: "#2d82ef" },
+  iconNearSearch: { backgroundColor: "#e38b32" },
   parkingP: ui.parkingP,
   cardBody: ui.cardBody,
   cardTitleRow: ui.cardTitleRow,
@@ -319,6 +326,9 @@ const s = StyleSheet.create({
   status: ui.status,
   address: ui.address,
   meta: ui.meta,
+  nearbyLabel: { alignSelf: "flex-start", marginTop: 5, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 7, overflow: "hidden", fontSize: 10, fontWeight: "700" },
+  nearMeLabel: { color: "#1765c1", backgroundColor: "#e7f1ff" },
+  nearSearchLabel: { color: "#9a4f09", backgroundColor: "#fff0df" },
   heart: ui.heart,
   field: ui.field,
   label: ui.label,

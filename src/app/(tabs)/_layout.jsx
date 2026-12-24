@@ -1,5 +1,6 @@
 import React from "react";
 import { Redirect, Tabs } from "expo-router";
+import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Glyph, colors } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
@@ -14,7 +15,7 @@ const routes = [
 export default function TabsLayout() {
   const { token } = useApp();
   const insets = useSafeAreaInsets();
-  if (!token) return <Redirect href="/"/>;
+  if (!token && Platform.OS !== "web") return <Redirect href="/"/>;
   return <Tabs screenOptions={{
     headerShown: false,
     tabBarActiveTintColor: colors.green,
