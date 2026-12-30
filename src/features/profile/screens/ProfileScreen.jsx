@@ -4,15 +4,13 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandHeader, FormField, colors, ui } from "../../../components/ui";
 import { useAuth } from "../../../context/AuthContext";
-import { deleteAccount, requestEmailChangeCode, updateProfile, verifyCurrentPassword } from "../profileApi";
+import { deleteAccount, updateProfile, verifyCurrentPassword } from "../profileApi";
 
 export default function ProfileScreen() {
   const { token, user, setUser, signOut } = useAuth();
   const [editingNickname, setEditingNickname] = useState(false);
   const [nickname, setNickname] = useState(user?.nickname || "");
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [notice, setNotice] = useState("");
@@ -36,29 +34,22 @@ export default function ProfileScreen() {
     if (!value) return setError("닉네임을 입력해 주세요.");
     const result = await runAction(() => updateProfile({ nickname: value }, token), "닉네임을 변경했습니다.");
     if (result?.ok && result.value) {
-      setUser(result.value);
+      setUser(result.value.user);
       setEditingNickname(false);
     }
   };
 
-  const sendEmailCode = async () => {
+  const saveEmail = async () => {
     const value = email.trim();
     if (!value) return setError("새 이메일 주소를 입력해 주세요.");
-    const result = await runAction(() => requestEmailChangeCode(value, token), "인증 코드를 요청했습니다.");
-    if (result?.ok) setCodeSent(true);
-  };
-
-  const saveEmail = async () => {
-    if (!code.trim()) return setError("인증 코드를 입력해 주세요.");
     const result = await runAction(
-      () => updateProfile({ email: email.trim(), verification_code: code.trim() }, token),
+      () => updateProfile({ email: value }, token),
       "이메일 주소를 변경했습니다.",
     );
     if (result?.ok && result.value) {
-      setUser(result.value);
+      setUser(result.value.user);
       setEmail("");
-      setCode("");
-      setCodeSent(false);
+      if (result.value.requires_login) await returnToLogin();
     }
   };
 
@@ -66,11 +57,24 @@ export default function ProfileScreen() {
     if (!currentPassword || !newPassword) return setError("현재 비밀번호와 새 비밀번호를 입력해 주세요.");
     const verified = await runAction(() => verifyCurrentPassword(currentPassword, token), "현재 비밀번호를 확인했습니다.");
     if (!verified?.ok) return;
-    const result = await runAction(() => updateProfile({ password: newPassword }, token), "비밀번호를 변경했습니다.");
+    const result = await runAction(
+      () => updateProfile({ password: newPassword, password_confirm: newPassword }, token),
+      "비밀번호를 변경했습니다.",
+    );
     if (result?.ok) {
       setCurrentPassword("");
       setNewPassword("");
+      if (result.value?.requires_login) await returnToLogin();
     }
+  };
+
+  const returnToLogin = async () => {
+    try {
+      await signOut();
+    } catch {
+      // The profile change already revoked the server session; signOut clears local state.
+    }
+    router.replace("/");
   };
 
   const confirmDeleteAccount = () => {
@@ -138,11 +142,7 @@ export default function ProfileScreen() {
         <View style={ui.form}>
           <Text style={styles.section}>이메일 변경</Text>
           <FormField label="새 이메일" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="name@example.com" />
-          <Action title="인증 코드 요청" onPress={sendEmailCode} />
-          {codeSent && <>
-            <FormField label="인증 코드" value={code} onChangeText={setCode} keyboardType="number-pad" />
-            <Action title="이메일 변경" onPress={saveEmail} />
-          </>}
+          <Action title="이메일 변경" onPress={saveEmail} />
         </View>
 
         <View style={ui.form}>

@@ -49,15 +49,6 @@ export function AuthProvider({ children }) {
     return result.user ?? null;
   }, []);
 
-  const requestSignupCode = useCallback(
-    (email) =>
-      api("/api/auth/email-verifications", {
-        method: "POST",
-        body: { email, purpose: "signup" },
-      }),
-    [],
-  );
-
   const signup = useCallback(
     (payload) => api("/api/auth/signup", { method: "POST", body: payload }),
     [],
@@ -77,8 +68,8 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const value = useMemo(
-    () => ({ token, user, setUser, ready, login, signup, requestSignupCode, signOut }),
-    [token, user, ready, login, signup, requestSignupCode, signOut],
+    () => ({ token, user, setUser, ready, login, signup, signOut }),
+    [token, user, ready, login, signup, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

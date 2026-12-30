@@ -14,37 +14,15 @@ import { BrandHeader, FormField, colors, ui } from "../../../components/ui";
 import { useAuth } from "../../../context/AuthContext";
 
 export default function LoginScreen() {
-  const { ready, token, login, signup, requestSignupCode } = useAuth();
+  const { ready, token, login, signup } = useAuth();
   const [signupMode, setSignupMode] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [nickname, setNickname] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const passwordInput = useRef(null);
-
-  const sendVerificationCode = async () => {
-    if (!ready || busy) return;
-    const normalizedEmail = email.trim();
-    if (!normalizedEmail) {
-      setMessage("이메일 주소를 입력해 주세요.");
-      return;
-    }
-    setBusy(true);
-    setMessage("");
-    try {
-      await requestSignupCode(normalizedEmail);
-      setCodeSent(true);
-      setMessage("인증 코드를 보냈습니다.");
-    } catch (cause) {
-      setMessage(cause?.message || "인증 코드를 보내지 못했습니다.");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const submit = async () => {
     if (!ready || busy) return;
@@ -56,21 +34,17 @@ export default function LoginScreen() {
     setBusy(true);
     try {
       if (signupMode) {
-        if (!codeSent) throw new Error("먼저 이메일 인증 코드를 요청해 주세요.");
         if (password !== passwordConfirm) throw new Error("비밀번호가 서로 일치하지 않습니다.");
         if (!nickname.trim()) throw new Error("닉네임을 입력해 주세요.");
         await signup({
           email: email.trim(),
           nickname: nickname.trim(),
-          verification_code: verificationCode.trim(),
           password,
           password_confirm: passwordConfirm,
         });
         setSignupMode(false);
-        setCodeSent(false);
         setPassword("");
         setPasswordConfirm("");
-        setVerificationCode("");
         setMessage("가입이 완료됐습니다. 로그인해 주세요.");
       } else {
         await login(email.trim(), password);
@@ -86,8 +60,6 @@ export default function LoginScreen() {
   const toggleMode = () => {
     setSignupMode((value) => !value);
     setMessage("");
-    setCodeSent(false);
-    setVerificationCode("");
   };
 
   if (ready && token) return <Redirect href="/(tabs)/home" />;
@@ -113,13 +85,7 @@ export default function LoginScreen() {
                 returnKeyType="next"
                 onSubmitEditing={() => passwordInput.current?.focus()}
               />
-              {signupMode && <>
-                <Pressable style={[ui.outline, (!ready || busy) && styles.disabled]} disabled={!ready || busy} onPress={sendVerificationCode}>
-                  <Text style={ui.outlineText}>인증 코드 요청</Text>
-                </Pressable>
-                {codeSent && <FormField label="인증 코드" value={verificationCode} onChangeText={setVerificationCode} keyboardType="number-pad" placeholder="인증 코드" />}
-                <FormField label="닉네임" value={nickname} onChangeText={setNickname} maxLength={30} placeholder="닉네임" />
-              </>}
+              {signupMode && <FormField label="닉네임" value={nickname} onChangeText={setNickname} maxLength={30} placeholder="닉네임" />}
               <FormField
                 ref={passwordInput}
                 label="비밀번호"
