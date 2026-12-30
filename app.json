@@ -32,6 +32,10 @@
       ],
       "expo-status-bar"
     ],
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
     "platforms": ["ios", "android", "web"]
   }
 }
