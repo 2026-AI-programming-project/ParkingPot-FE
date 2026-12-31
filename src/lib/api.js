@@ -26,10 +26,6 @@ function formatError(data, status) {
 }
 
 export async function api(path, options = {}) {
-  if (!API_BASE_URL) {
-    throw new Error(".env.local에 EXPO_PUBLIC_API_BASE_URL을 설정해 주세요.");
-  }
-
   const { method = "GET", body, token, signal } = options;
   const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   let response;
