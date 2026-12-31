@@ -82,16 +82,16 @@ export function ParkingCard({ item, saved, highlight, onOpen, onToggle }) {
 
   return (
     <View style={styles.cardGroup}>
-    <View style={[styles.card, highlight === "me" && styles.cardNearMe, highlight === "search" && styles.cardNearSearch]}>
-      <Pressable style={styles.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}, 상세 정보`}>
-        <View style={[styles.parkingIcon, highlight === "me" && styles.iconNearMe, highlight === "search" && styles.iconNearSearch]}><Text style={styles.parkingP}>P</Text></View>
-        <View style={styles.cardBody}>
+    <View style={[ui.card, highlight === "me" && styles.cardNearMe, highlight === "search" && styles.cardNearSearch]}>
+      <Pressable style={ui.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}, 상세 정보`}>
+        <View style={[ui.parkingIcon, highlight === "me" && styles.iconNearMe, highlight === "search" && styles.iconNearSearch]}><Text style={ui.parkingP}>P</Text></View>
+        <View style={ui.cardBody}>
           <View style={styles.cardTitleRow}>
-            <Text style={styles.cardTitle} numberOfLines={1}>{title}</Text>
+            <Text style={ui.cardTitle} numberOfLines={1}>{title}</Text>
             <Text style={[styles.status, { color: stateColor }]}>{state}</Text>
           </View>
-          <Text style={styles.address} numberOfLines={1}>{item.address || "주소 정보 없음"}</Text>
-          <Text style={styles.meta} numberOfLines={1}>
+          <Text style={ui.address} numberOfLines={1}>{item.address || "주소 정보 없음"}</Text>
+          <Text style={ui.meta} numberOfLines={1}>
             {rating != null ? `★ ${rating}` : ""}
             {rating != null && fee != null ? "  ·  " : ""}
             {fee != null ? `${fee}` : ""}

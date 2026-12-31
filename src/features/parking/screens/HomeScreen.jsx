@@ -282,6 +282,7 @@ export default function HomeScreen() {
         <ActivityIndicator color={colors.green} style={styles.loading} />
       ) : (
         <FlatList
+          style={styles.resultsList}
           data={highlightedLots}
           keyExtractor={(item, index) => String(item.id ?? item.parking_id ?? index)}
           contentContainerStyle={ui.list}
@@ -347,6 +348,7 @@ const styles = {
   resultsSheet: { height: "45%", minHeight: 190 },
   detailSheet: { height: "62%", minHeight: 250 },
   detailScroll: { flex: 1, backgroundColor: colors.white },
+  resultsList: { flex: 1, minHeight: 0 },
   detailContent: { paddingBottom: 16 },
   heading: { paddingHorizontal: 18, paddingTop: 15, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { color: colors.dark, fontWeight: "800", fontSize: 17 },
